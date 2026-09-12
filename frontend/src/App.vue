@@ -50,6 +50,13 @@
             <option value="all">全部语系</option>
             <option v-for="f in LANGUAGE_FAMILIES" :key="f.id" :value="f.id">{{ f.name }}</option>
           </select>
+          <div class="flex bg-slate-900 border border-slate-600 rounded overflow-hidden text-xs">
+            <button v-for="m in SORT_MODES" :key="m.value" @click="store.sortMode = m.value"
+              class="px-3 py-1.5 transition-colors"
+              :class="store.sortMode === m.value ? 'bg-cyan-600 text-white' : 'text-slate-400 hover:text-slate-200'">
+              {{ m.label }}
+            </button>
+          </div>
         </div>
         <div class="overflow-x-auto max-h-64 overflow-y-auto">
           <table class="w-full text-xs">
@@ -66,9 +73,13 @@
               </tr>
             </thead>
             <tbody>
-              <tr v-for="cs in store.filteredCognates" :key="cs.root" class="border-t border-slate-700 hover:bg-slate-700">
-                <td class="px-2 py-1.5 font-mono text-slate-200 font-bold">{{ cs.root }}</td>
-                <td class="px-2 py-1.5 text-slate-400">{{ cs.meaning }}</td>
+              <tr v-for="cs in store.sortedCognates" :key="cs.root" class="border-t border-slate-700 hover:bg-slate-700">
+                <td class="px-2 py-1.5 font-mono text-slate-200 font-bold">{{ cs.root }}
+                  <span v-if="store.sortMode === 'era'" class="ml-1 px-1 rounded bg-slate-700 text-[10px] font-normal text-amber-400">{{ cs.period }}</span>
+                </td>
+                <td class="px-2 py-1.5 text-slate-400">
+                  <span v-if="store.sortMode === 'semantic' && cs.category" class="mr-1 px-1 rounded bg-slate-700 text-[10px] text-cyan-300">{{ cs.category }}</span>{{ cs.meaning }}
+                </td>
                 <td class="px-2 py-1.5 font-mono text-cyan-300">{{ cs.languages['英语'] || '—' }}</td>
                 <td class="px-2 py-1.5 font-mono text-blue-300">{{ cs.languages['法语'] || '—' }}</td>
                 <td class="px-2 py-1.5 font-mono text-green-300">{{ cs.languages['德语'] || '—' }}</td>
@@ -88,6 +99,13 @@
 import { ref, onMounted } from 'vue'
 import * as d3 from 'd3'
 import { useEtymologyStore, LANGUAGE_FAMILIES } from './store/etymology'
+import type { SortMode } from './store/etymology'
+
+const SORT_MODES: { value: SortMode; label: string }[] = [
+  { value: 'default', label: '默认' },
+  { value: 'semantic', label: '语义接近度' },
+  { value: 'era', label: '时代顺序' },
+]
 
 const store = useEtymologyStore()
 const svgRef = ref<SVGSVGElement | null>(null)
